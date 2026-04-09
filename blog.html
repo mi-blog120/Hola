@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mini Blog</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .contenedor {
+            max-width: 600px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        textarea {
+            width: 100%;
+            height: 80px;
+            padding: 10px;
+        }
+
+        button {
+            margin-top: 10px;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .post {
+            background: white;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 10px;
+        }
+
+        .fecha {
+            font-size: 12px;
+            color: gray;
+        }
+    </style>
+
+</head>
+<body>
+
+    <div class="contenedor">
+        <h1>Mi Blog</h1>
+
+        <textarea id="texto" placeholder="Escribe algo..."></textarea>
+        <button onclick="publicar()">Publicar</button>
+
+        <div id="posts"></div>
+    </div>
+
+    <script>
+        let publicaciones = JSON.parse(localStorage.getItem("posts")) || [];
+
+        function guardar() {
+            localStorage.setItem("posts", JSON.stringify(publicaciones));
+        }
+
+        function mostrar() {
+            const contenedor = document.getElementById("posts");
+            contenedor.innerHTML = "";
+
+            publicaciones.forEach((post, index) => {
+                const div = document.createElement("div");
+                div.classList.add("post");
+
+                div.innerHTML = `
+                    <p>${post.texto}</p>
+                    <div class="fecha">${post.fecha}</div>
+                    <button onclick="eliminar(${index})">Eliminar</button>
+                `;
+
+                contenedor.appendChild(div);
+            });
+        }
+
+        function publicar() {
+            const texto = document.getElementById("texto").value.trim();
+
+            if (texto === "") {
+                alert("Escribe algo");
+                return;
+            }
+
+            const fecha = new Date().toLocaleString();
+
+            publicaciones.unshift({
+                texto: texto,
+                fecha: fecha
+            });
+
+            guardar();
+            mostrar();
+
+            document.getElementById("texto").value = "";
+        }
+
+        function eliminar(index) {
+            publicaciones.splice(index, 1);
+            guardar();
+            mostrar();
+        }
+
+        mostrar();
+    </script>
+
+</body>
+</html>
